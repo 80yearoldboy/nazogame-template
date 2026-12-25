@@ -1,0 +1,170 @@
+<html>
+
+<head>
+    <meta charset='utf-8'>
+    <title>Page not found</title>
+    <style>
+        :root {
+            --bg: #ffffff;
+            --text: #000000;
+            --muted: #8b919c;
+            --accent: #6ee7b7
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html,
+        body {
+            margin: 0;
+            height: 100%
+        }
+
+        body {
+            background: radial-gradient(1200px 600px at 50% -10%, rgba(6, 84, 53, 0.119), transparent 60%), var(--bg);
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .wrap {
+            width: 100%;
+            max-width: 520px;
+            text-align: center
+        }
+
+        .brand {
+            font-size: 13px;
+            letter-spacing: 4px;
+            color: var(--muted);
+            margin-bottom: 24px
+        }
+
+        .brand b {
+            color: var(--accent);
+            font-weight: 600
+        }
+
+        .code {
+            font-family: 'SF Mono', Menlo, Consolas, monospace;
+            font-size: clamp(88px, 22vw, 148px);
+            font-weight: 800;
+            line-height: 1;
+            letter-spacing: -4px;
+            margin: 0 0 8px;
+            background: linear-gradient(180deg, #3030ac 0%, #1b822d 60%, #2a6452 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            filter: drop-shadow(0 20px 60px rgba(2, 49, 30, 0.25));
+            animation: nazoFloat 6s ease-in-out infinite;
+        }
+
+        @keyframes nazoFloat {
+
+            0%,
+            100% {
+                transform: translateY(0)
+            }
+
+            50% {
+                transform: translateY(-8px)
+            }
+        }
+
+        .title {
+            font-size: 18px;
+            font-weight: 600;
+            margin: 0 0 8px
+        }
+
+        .desc {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.7;
+            margin: 0 0 28px
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 22px;
+            border-radius: 10px;
+            background: var(--accent);
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            transition: .18s ease;
+        }
+
+        .btn:hover {
+            filter: brightness(1.08);
+            transform: translateY(-1px)
+        }
+
+        .btn:active {
+            transform: translateY(0)
+        }
+
+        .btn svg {
+            width: 14px;
+            height: 14px
+        }
+
+        .foot {
+            margin-top: 36px;
+            font-size: 12px;
+            color: var(--muted);
+            opacity: .7
+        }
+    </style>
+</head>
+
+<body>
+    <div class='wrap'>
+        <div class='brand'>NAZO<b>GAME</b></div>
+        <h1 class='code'>404</h1>
+        <h2 class='title'>页面不存在</h2>
+        <p class='desc'>您好像掉出了这个世界。<br />请检查 URL，或回到主页重新开始哦。</p>
+        <a href='#' id='nazo-back' class='btn'>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                stroke-linejoin="round">
+                <path d='M19 12H5' />
+                <path d='M12 19l-7-7 7-7' />
+            </svg>
+            返回主页
+        </a>
+        <div class='foot'>NazoGame · 404 Not Found</div>
+    </div>
+    <script>
+        (function () {
+            var btn = document.getElementById('nazo-back');
+            if (!btn) return;
+
+            btn.addEventListener('click', function (e) {
+                e.preventDefault(); 
+                try {
+                    if (window.NazoGame && typeof window.NazoGame.goMain === 'function') {
+                        window.NazoGame.goMain();
+                        return;
+                    }
+                } catch (err) {
+                    console.warn('NazoGame.goMain failed:', err);
+                }
+                window.location.href = 'index.html';
+            });
+        })();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NazoGame</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body
+  data-stage-id="1"
+  data-answer-hash="SHA256_HEX_HERE"
+>
+  <main class="page">
+    <header class="stage-head">
+      <a href="#" id="back-link" class="back-link">← 返回主页</a>
+      <span class="stage-badge">Stage <span id="stage-no">1</span></span>
+    </header>
+
+    <section id="stage-content" class="hidden">
+      <section class="panel puzzle">
+        <h2>第一关</h2>
+        <p>在这里写你的谜题。答案以 SHA-256 哈希校验，页面中不出现明文。</p>
+      </section>
+
+      <form id="answer-form" class="panel answer-area" autocomplete="off">
+        <input id="answer-input" type="text" placeholder="输入答案"
+               spellcheck="false" autofocus />
+        <button type="submit" class="btn primary">提交</button>
+      </form>
+
+      <p id="feedback" class="feedback" role="status"></p>
+    </section>
+  </main>
+
+  <noscript><div class="noscript">本游戏需要启用 JavaScript。</div></noscript>
+
+  <script src="js/game.js"></script>
+  <script>
+    (function () {
+      var body = document.body;
+      var stageId = Number(body.dataset.stageId) || 1;
+      var expectedHash = (body.dataset.answerHash || "").toLowerCase();
+
+      document.getElementById("stage-no").textContent = stageId;
+      document.getElementById("back-link").addEventListener("click", function (e) {
+        e.preventDefault();
+        NazoGame.goMain();
+      });
+
+      NazoGame.init().then(function () {
+        var g = NazoGame.guard(stageId);
+        if (!g.allowed) { NazoGame.handleViolation(g); return; }
+
+        NazoGame.visitStage(stageId, NazoGame.currentFileName());
+        NazoGame.flush();
+
+        document.getElementById("stage-content").classList.remove("hidden");
+
+        var form = document.getElementById("answer-form");
+        var input = document.getElementById("answer-input");
+        var feedback = document.getElementById("feedback");
+
+        if (!expectedHash || expectedHash === "sha256_hex_here") {
+          feedback.textContent = "本关尚未配置答案哈希。";
+          feedback.className = "feedback error";
+          return;
+        }
+
+        form.addEventListener("submit", async function (e) {
+          e.preventDefault();
+          var answer = input.value.trim();
+          if (!answer) {
+            feedback.textContent = "先输入答案。";
+            feedback.className = "feedback error";
+            return;
+          }
+          feedback.textContent = "校验中…";
+          feedback.className = "feedback";
+
+          var ok = await NazoGame.verifyAnswer(answer, expectedHash);
+          if (!ok) {
+            feedback.textContent = "答案不对，再想想。";
+            feedback.className = "feedback error";
+            input.select();
+            return;
+          }
+          await NazoGame.flush();
+
+          feedback.textContent = "正确！正在进入下一关…";
+          feedback.className = "feedback success";
+          input.disabled = true;
+
+          setTimeout(function () {
+            NazoGame.goNext(stageId);
+          }, NazoGame.CONFIG.NEXT_DELAY_ANSWER);
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

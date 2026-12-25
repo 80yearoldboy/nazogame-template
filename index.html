@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NazoGame · 主页</title>
+    <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body>
+    <main class="page">
+        <h1 class="logo">NAZO<span>GAME</span></h1>
+        <p class="subtitle">Google is your best friend.</p>
+
+        <section class="panel">
+            <div class="progress-head">
+                <span>当前进度</span>
+                <span id="progress-text">加载中…</span>
+            </div>
+            <div class="progress-bar">
+                <div id="progress-fill" class="progress-fill"></div>
+            </div>
+        </section>
+
+        <section class="panel actions">
+            <button id="continue-btn" class="btn primary" disabled>继续游戏</button>
+            <button id="reset-btn" class="btn ghost">重置进度</button>
+        </section>
+        <details class="panel guide">
+            <summary>游戏说明 / How to Play</summary>
+
+            <div class="guide-body">
+                <p><strong>游戏目标</strong>：通过各种方式找到开发者留在页面里的线索，并借此进入下一关。</p>
+
+                <ul>
+                    <li>建议使用电脑游玩，移动端可能会无法通关。（闯关过程中需要查看网页源代码）</li>
+                    <li>拥有一些计算机以及密码学的知识可能会对解题有所帮助。</li>
+                    <li>对于需要输入答案的关卡，将你所找到的答案填入提交框中，会自动跳转到下一关。</li>
+                    <li>对于无需输入答案的关卡，将答案直接填写在地址栏中即可，如：https://本站地址/your_answer.html，这就是下一关的地址。</li>
+                    <li>为了游戏体验，非必要时请勿将答案泄露给他人。</li>
+                    <li>本游戏目前共有<span id="stages">--</span>关。（最后更新于2026-12-20）</li>
+                </ul>
+
+                <p><strong>进度保存</strong>：进度保存在本机浏览器的cookie中。清除站点数据或点击“重置进度”会丢失当前进度。</p>
+
+                <p class="guide-tip">
+                    Tips:
+                    <div>1.搜索引擎总是你的好朋友，当你遇到令人费解的内容时，不妨搜索一下。</div>
+                    <div>2.图片在游戏中起到至关重要的作用，一张图片可能会告诉你有关更多图片的信息，有时候你可能需要对图片做一些处理。</div>
+                    <div>3.游戏里的每一个细节都是有用的，虽然有时你的思维可能会比提示提示跑的更快。</div>
+                </p>
+            </div>
+        </details>
+    </main>
+
+    <noscript>
+        <div class="noscript">本游戏需要启用 JavaScript。</div>
+    </noscript>
+
+    <script src="js/game.js"></script>
+    <script>
+        (function () {
+            var total = NazoGame.CONFIG.TOTAL_STAGES;
+            var btn = document.getElementById("continue-btn");
+            var resetBtn = document.getElementById("reset-btn");
+            var progressText = document.getElementById("progress-text");
+            var progressFill = document.getElementById("progress-fill");
+
+            function render() {
+                var saved = NazoGame.getProgress();
+                var current = Math.min(saved.unlocked, total);
+                document.getElementById("stages").textContent=total;
+                if (saved.completed) {
+                    progressText.textContent = "全部完成";
+                    progressFill.style.width = "100%";
+                    btn.textContent = "重新回顾";
+                    btn.disabled = false;
+                    btn.onclick = function () { NazoGame.goFirst(); };
+                } else if (current < 1) {
+                    progressText.textContent = "尚未开始";
+                    progressFill.style.width = "0%";
+                    btn.textContent = "开始游戏";
+                    btn.disabled = false;
+                    btn.onclick = function () { NazoGame.goFirst(); };
+                } else {
+                    progressText.textContent = "第 " + current + " 关";
+                    progressFill.style.width = Math.round((current / total) * 100) + "%";
+                    btn.textContent = "继续游戏（第 " + current + " 关）";
+                    btn.disabled = false;
+                    btn.onclick = function () { NazoGame.goCurrent(); };
+                }
+            }
+            render();
+            NazoGame.init().then(function () {
+                render();
+            }).catch(function (err) {
+                console.error("[NazoGame] init failed:", err);
+                render();
+            });
+            resetBtn.addEventListener("click", function () {
+                if (confirm("确定要重置全部进度吗？")) {
+                    NazoGame.resetProgress();
+                    location.reload();
+                }
+            });
+        })();
+    </script>
+</body>
+
+</html>

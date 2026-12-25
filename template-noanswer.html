@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NazoGame</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-stage-id="2">
+  <main class="page">
+    <header class="stage-head">
+      <a href="#" id="back-link" class="back-link">← 返回主页</a>
+      <span class="stage-badge">Stage <span id="stage-no">2</span></span>
+    </header>
+
+    <section id="stage-content" class="hidden">
+      <section class="panel puzzle">
+        <h2>第二关</h2>
+        <p>在这里写你的题目。本关不需要输入答案。</p>
+      </section>
+    </section>
+  </main>
+
+  <noscript><div class="noscript">本游戏需要启用 JavaScript。</div></noscript>
+
+  <script src="js/game.js"></script>
+  <script>
+    (function () {
+      var body = document.body;
+      var stageId = Number(body.dataset.stageId) || 1;
+
+      document.getElementById("stage-no").textContent = stageId;
+      document.getElementById("back-link").addEventListener("click", function (e) {
+        e.preventDefault();
+        NazoGame.goMain();
+      });
+
+      NazoGame.init().then(function () {
+        var g = NazoGame.guard(stageId);
+        if (!g.allowed) { NazoGame.handleViolation(g); return; }
+        NazoGame.visitStage(stageId, NazoGame.currentFileName());
+        NazoGame.flush();
+        document.getElementById("stage-content").classList.remove("hidden");
+      });
+    })();
+  </script>
+</body>
+</html>

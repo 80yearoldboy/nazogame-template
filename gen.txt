@@ -1,0 +1,5 @@
+NazoGame.buildNext(1, "apple.html").then(function (r) {
+  console.log('"' + r.key + '": "' + r.value + '",');
+});
+// 输出示例：
+// "e8a3c2d1f9b74506": "Q2xvdWQtYmFzZWQ...",
